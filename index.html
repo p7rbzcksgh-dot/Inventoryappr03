@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>TCG INVENTORYAPP</title>
+<meta name="theme-color" content="#050505" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+<script src="./inventory-data.js"></script>
+<style>
+:root{
+  --orange:#ff7a00;
+  --orange2:#ff9a27;
+  --bg:#020202;
+  --panel:rgba(7,7,7,.86);
+  --panel2:rgba(18,18,18,.88);
+  --line:rgba(255,122,0,.74);
+  --line-soft:rgba(255,122,0,.34);
+  --text:#f6f6f6;
+  --muted:#b8b8b8;
+  --green:#68d45b;
+  --yellow:#f6d94b;
+  --red:#ff5757;
+  --blue:#67b8ff;
+  --purple:#a878ff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#000;color:var(--text);font-family:Arial,Helvetica,sans-serif}
+body{
+  background:
+    linear-gradient(90deg,rgba(0,0,0,.96) 0%,rgba(0,0,0,.78) 44%,rgba(0,0,0,.94) 100%),
+    url("./inventory-wizard-bg.jpg") center top / cover fixed no-repeat;
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 0,rgba(255,122,0,.13),transparent 36%),
+    linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.82));
+}
+.app{position:relative;z-index:1;width:min(100vw,980px);margin:0 auto;padding:18px 16px 34px}
+.top{text-align:center;position:relative;margin-bottom:18px;padding-top:4px}
+.logo{width:min(170px,35vw);height:auto;display:block;margin:0 auto 8px;border-radius:18px;box-shadow:0 0 22px rgba(255,122,0,.18)}
+.title{
+  font-size:clamp(38px,9vw,76px);line-height:.9;margin:10px 0 8px;font-weight:1000;font-style:italic;letter-spacing:-2px;
+  background:linear-gradient(#fff,#d8d8d8 42%,#777);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 2px 0 rgba(255,255,255,.08),0 0 16px rgba(255,255,255,.08);
+}
+.subtitle{color:var(--orange);font-weight:900;letter-spacing:.28em;font-size:clamp(14px,3vw,24px);text-transform:uppercase}
+.tagline{color:var(--orange2);font-family:Georgia,serif;font-style:italic;font-size:clamp(22px,5vw,42px);margin:12px 0 4px;text-shadow:0 0 10px rgba(255,122,0,.20)}
+.lock,.linkbtn{border:1px solid var(--line);border-radius:999px;padding:12px 18px;color:#fff;background:rgba(0,0,0,.62);font-size:18px;text-decoration:none;cursor:pointer;box-shadow:0 0 14px rgba(255,122,0,.10)}
+.lock{position:absolute;right:0;bottom:0}.linkbtn{position:absolute;left:0;bottom:0}
+.panel{
+  border:1px solid var(--line);border-radius:28px;
+  background:linear-gradient(180deg,rgba(20,20,20,.88),rgba(3,3,3,.96));
+  box-shadow:0 0 20px rgba(255,122,0,.10),0 25px 60px rgba(0,0,0,.55);
+  padding:18px;margin:12px 0;backdrop-filter:blur(5px);
+}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;width:min(720px,100%);margin:0 auto}
+.tile{
+  min-height:170px;border:1px solid rgba(255,255,255,.24);border-radius:22px;
+  background:
+    radial-gradient(circle at 50% 16%,rgba(255,122,0,.16),transparent 42%),
+    linear-gradient(180deg,rgba(25,25,25,.94),rgba(4,4,4,.98));
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer;transition:.18s;box-shadow:inset 0 0 0 1px rgba(255,255,255,.04);
+}
+.tile:hover,.tile.active{border-color:var(--orange);box-shadow:0 0 24px rgba(255,122,0,.26),inset 0 0 0 1px rgba(255,122,0,.18);transform:translateY(-1px)}
+.gear{width:76px;height:76px;border-radius:50%;background:var(--orange);display:grid;place-items:center;color:#050505;font-weight:900;font-size:34px;margin-bottom:8px;box-shadow:0 0 18px rgba(255,122,0,.30)}
+.tile b{font-size:31px;font-style:italic;letter-spacing:-1px;text-shadow:0 2px 0 #000}.tile span{color:#ddd;font-size:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.kpi{border:1px solid rgba(255,122,0,.48);border-radius:18px;padding:14px;background:rgba(0,0,0,.56)}
+.kpi small{display:block;color:var(--orange);font-weight:900;letter-spacing:.08em;font-size:11px}.kpi strong{display:block;font-size:30px;margin-top:6px}.kpi em{font-style:normal;color:var(--muted);font-size:12px}
+.info-grid{display:grid;grid-template-columns:1fr;gap:12px}
+.info-card{border:1px solid var(--line);border-radius:20px;background:rgba(0,0,0,.62);padding:15px;backdrop-filter:blur(4px)}
+.info-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.info-head h3{margin:0;color:var(--orange);font-size:23px;letter-spacing:.04em;text-transform:uppercase}.viewall{color:var(--orange2);font-size:15px}
+.bullet{display:grid;grid-template-columns:18px 1fr auto;gap:10px;align-items:center;padding:6px 0;color:#eee}.dot{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.pill{display:inline-block;border:1px solid rgba(255,122,0,.55);border-radius:999px;padding:4px 8px;font-size:12px;color:#fff;background:rgba(255,122,0,.08);white-space:nowrap}
+.pill.green{border-color:rgba(104,212,91,.65);color:#b6ffad}.pill.yellow{border-color:rgba(246,217,75,.65);color:#fff2a8}.pill.red{border-color:rgba(255,77,77,.65);color:#ffd0d0}.pill.blue{border-color:rgba(103,184,255,.65);color:#cbe9ff}.pill.purple{border-color:rgba(168,120,255,.65);color:#eadbff}
+.bar{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}.bar h2{margin:0;color:var(--orange);font-size:28px;letter-spacing:.04em}.note{color:var(--muted);line-height:1.4;margin:.35em 0 0}
+.search{display:flex;gap:8px;flex-wrap:wrap}.search input,.search select{background:#050505;color:#fff;border:1px solid rgba(255,122,0,.45);border-radius:12px;padding:11px 12px;min-width:170px}
+.tablewrap{overflow:auto;border:1px solid rgba(255,122,0,.25);border-radius:18px;max-height:68vh;background:rgba(0,0,0,.42)}
+.table{width:100%;border-collapse:collapse;font-size:13px;min-width:1100px}
+.table th{position:sticky;top:0;background:#0c0c0c;color:var(--orange);text-align:left;padding:11px 9px;border-bottom:1px solid rgba(255,122,0,.45);z-index:1;text-transform:uppercase;font-size:11px;letter-spacing:.06em}
+.table td{padding:9px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}.table tr:hover td{background:rgba(255,122,0,.06)}
+.docgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.doc{border:1px solid rgba(255,122,0,.35);border-radius:16px;padding:14px;background:rgba(0,0,0,.40)}.doc b{color:#fff}.doc p{color:var(--muted);margin:.35em 0}.categorybar{display:flex;flex-wrap:wrap;gap:8px}.categorybar .pill{font-size:13px}.locinput,.stockinput{width:150px;background:#050505;color:#fff;border:1px solid rgba(255,122,0,.35);border-radius:10px;padding:7px}
+.footer{color:#aaa;text-align:center;padding:20px 10px;line-height:1.4}
+@media(max-width:760px){
+  .app{padding:12px 10px 26px}.lock,.linkbtn{position:static;display:inline-block;margin:8px 4px 0;font-size:14px}.tiles{grid-template-columns:repeat(2,1fr);gap:10px}.tile{min-height:122px}.gear{width:58px;height:58px;font-size:27px}.tile b{font-size:20px}.tile span{font-size:14px}.kpis{grid-template-columns:repeat(2,1fr)}.docgrid{grid-template-columns:1fr}.bar{align-items:flex-start;flex-direction:column}.title{font-size:43px}.search{width:100%}.search input,.search select{min-width:unset;flex:1 1 100%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <img class="logo" src="./tcg-logo-square.png" alt="TCG Machines" />
+  <h1 class="title">TCG INVENTORYAPP</h1>
+  <div class="subtitle">Internal Inventory Dashboard</div>
+  <div class="tagline">Transparency, Accountability, Kaizen</div>
+  <a class="linkbtn" href="./teamapp__index.html">← TEAMAPP</a>
+  <button class="lock" type="button">▣ Lock</button>
+</header>
+
+<section class="panel">
+  <div class="tiles" id="tiles">
+    <button class="tile active" data-tab="parts"><div class="gear">●</div><b>PARTS</b><span>Part Master</span></button>
+    <button class="tile" data-tab="boms"><div class="gear">▦</div><b>BOMS</b><span>Multi-Level BOMs</span></button>
+    <button class="tile" data-tab="stock"><div class="gear">▣</div><b>STOCK</b><span>Stock Levels</span></button>
+    <button class="tile" data-tab="locations"><div class="gear">⌖</div><b>LOCATIONS</b><span>Bins & Areas</span></button>
+    <button class="tile" data-tab="kitting"><div class="gear">□</div><b>KITTING</b><span>Build Kits</span></button>
+    <button class="tile" data-tab="cycle"><div class="gear">✓</div><b>CYCLE COUNT</b><span>Inventory Audits</span></button>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><small>ACTIVE BOM DOCS</small><strong id="kDocs">0</strong><em>Source documents</em></div>
+    <div class="kpi"><small>BOM LINES</small><strong id="kLines">0</strong><em>Imported line items</em></div>
+    <div class="kpi"><small>UNIQUE PARTS</small><strong id="kParts">0</strong><em>Part master records</em></div>
+    <div class="kpi"><small>CATEGORIES</small><strong id="kCats">0</strong><em>Inventory groups</em></div>
+  </div>
+</section>
+
+<section class="info-grid">
+  <div class="info-card">
+    <div class="info-head"><h3>Inventory Alerts</h3><span class="viewall">View All ›</span></div>
+    <div id="alertsList"></div>
+  </div>
+  <div class="info-card">
+    <div class="info-head"><h3>Action Items</h3><span class="viewall">View All ›</span></div>
+    <div class="bullet"><span class="dot"></span><span>Confirm live on-hand quantities for imported parts</span><span class="pill yellow">NEXT</span></div>
+    <div class="bullet"><span class="dot"></span><span>Assign storage bins and areas to active parts</span><span class="pill blue">LOCATIONS</span></div>
+    <div class="bullet"><span class="dot"></span><span>Validate BOM revisions against engineering source</span><span class="pill purple">REVIEW</span></div>
+  </div>
+  <div class="info-card">
+    <div class="info-head"><h3>Recent Updates</h3><span class="viewall">View All ›</span></div>
+    <div id="updatesList"></div>
+  </div>
+</section>
+
+<section class="panel" id="contentPanel">
+  <div class="bar">
+    <div>
+      <h2 id="viewTitle">PART MASTER</h2>
+      <p class="note" id="viewNote">Search all imported BOM/inventory records. Placeholder items were removed and replaced with uploaded document data.</p>
+    </div>
+    <div class="search">
+      <input id="q" placeholder="Search part, description, BOM..." />
+      <select id="cat"></select>
+      <select id="source"></select>
+    </div>
+  </div>
+  <div id="tabContent"></div>
+</section>
+
+<div class="footer">TCG INVENTORYAPP · GitHub-ready flat package · loaded from uploaded TCG BOM CSV documents</div>
+</div>
+
+<script>
+if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(()=>{})); }
+const data = window.TCG_INVENTORY_DATA;
+const fmt = n => (n===null||n===undefined||Number.isNaN(n)) ? "" : (Math.round(Number(n)*1000)/1000).toLocaleString();
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cats = ["All categories", ...new Set(data.parts.flatMap(p=>p.groupNames).filter(Boolean))].sort((a,b)=>a==="All categories"?-1:b==="All categories"?1:a.localeCompare(b));
+const sources = ["All sources", ...data.sourceDocs.map(d=>d.file)];
+const q = document.getElementById("q"), cat = document.getElementById("cat"), source = document.getElementById("source"), tabContent = document.getElementById("tabContent"), viewTitle = document.getElementById("viewTitle"), viewNote = document.getElementById("viewNote");
+cats.forEach(c=>cat.insertAdjacentHTML("beforeend",`<option>${esc(c)}</option>`));
+sources.forEach(s=>source.insertAdjacentHTML("beforeend",`<option>${esc(s)}</option>`));
+document.getElementById("kDocs").textContent = data.summary.activeSourceDocuments;
+document.getElementById("kLines").textContent = data.summary.bomLines.toLocaleString();
+document.getElementById("kParts").textContent = data.summary.uniqueParts.toLocaleString();
+document.getElementById("kCats").textContent = data.summary.categoryCounts.length;
+
+const topCats = [...data.summary.categoryCounts].sort((a,b)=>b.count-a.count).slice(0,3);
+document.getElementById("alertsList").innerHTML = `
+  <div class="bullet"><span class="dot"></span><span>${data.summary.uniqueParts.toLocaleString()} unique parts imported from BOMs</span><span class="pill green">IMPORTED</span></div>
+  <div class="bullet"><span class="dot"></span><span>${data.summary.bomLines.toLocaleString()} BOM lines consolidated into the working data set</span><span class="pill blue">ACTIVE</span></div>
+  <div class="bullet"><span class="dot"></span><span>Top category: ${esc(topCats[0]?.name || "N/A")} (${topCats[0]?.count || 0} lines)</span><span class="pill">SUMMARY</span></div>`;
+document.getElementById("updatesList").innerHTML = data.sourceDocs.slice(0,3).map(d => `<div class="bullet"><span class="dot"></span><span>${esc(d.file)} loaded · ${d.lineCount} lines</span><span class="pill green">SOURCE</span></div>`).join("");
+
+let tab="parts";
+function matchesText(obj){ const term=q.value.trim().toLowerCase(); if(!term) return true; return JSON.stringify(obj).toLowerCase().includes(term); }
+function matchesPart(p){ return matchesText(p) && (cat.value==="All categories"||p.groupNames.includes(cat.value)) && (source.value==="All sources"||p.sources.includes(source.value)); }
+function matchesLine(l){ return matchesText(l) && (cat.value==="All categories"||l.groupName===cat.value) && (source.value==="All sources"||l.activeSourceFile===source.value); }
+
+function renderParts(){ const rows=data.parts.filter(matchesPart); viewTitle.textContent="PART MASTER"; viewNote.textContent=`${rows.length.toLocaleString()} parts shown from ${data.summary.uniqueParts.toLocaleString()} imported part master records.`; tabContent.innerHTML=`<div class="tablewrap"><table class="table"><thead><tr><th>Part No.</th><th>Description</th><th>Category</th><th>UoM</th><th>Total Required Qty</th><th>Used In BOMs</th><th>Sources</th></tr></thead><tbody>${rows.map(p=>`<tr><td><b>${esc(p.partNo)}</b></td><td>${esc(p.description)}</td><td>${esc(p.groupNames.join(", "))}</td><td>${esc(p.uom)}</td><td>${fmt(p.totalRequiredQtyAcrossImportedBOMs)}</td><td>${esc(p.usedIn.slice(0,8).join(", "))}</td><td>${esc(p.sources.join(", "))}</td></tr>`).join("")}</tbody></table></div>`; }
+function renderBoms(){ const lines=data.bomLines.filter(matchesLine); viewTitle.textContent="MULTI-LEVEL BOMS"; viewNote.textContent=`${lines.length.toLocaleString()} BOM lines shown. Indentation comes from the uploaded indented BOM number structure.`; tabContent.innerHTML=`<div class="docgrid">${data.sourceDocs.map(d=>`<div class="doc"><b>${esc(d.file)}</b><p>${esc(d.topPart)} · ${esc(d.topDescription)}</p><p>${d.lineCount} lines · ${d.bomNumbers.length} BOM numbers</p></div>`).join("")}</div><br><div class="tablewrap"><table class="table"><thead><tr><th>#</th><th>Level</th><th>BOM</th><th>Part No.</th><th>Description</th><th>Category</th><th>Qty</th><th>UoM</th><th>Source</th></tr></thead><tbody>${lines.map(l=>`<tr><td>${esc(l.item)}</td><td>${l.level}</td><td>${esc(l.bomNumber)}</td><td style="padding-left:${Math.min(l.level*12,72)}px"><b>${esc(l.partNo)}</b></td><td>${esc(l.description)}</td><td>${esc(l.groupName)}</td><td>${fmt(l.quantity)}</td><td>${esc(l.uom)}</td><td>${esc(l.activeSourceFile)}</td></tr>`).join("")}</tbody></table></div>`; }
+
+const stockKey="tcg-inventory-stock-v2"; let stock=JSON.parse(localStorage.getItem(stockKey)||"{}");
+function saveStock(pn,val){ stock[pn]=val; localStorage.setItem(stockKey, JSON.stringify(stock)); }
+function renderStock(){ const rows=data.parts.filter(matchesPart); viewTitle.textContent="STOCK LEVELS"; viewNote.textContent="Uploaded BOMs do not include live on-hand quantities yet. This view lets us begin entering stock locally as the next data input step."; tabContent.innerHTML=`<div class="tablewrap"><table class="table"><thead><tr><th>Part No.</th><th>Description</th><th>Category</th><th>Required Qty From BOMs</th><th>Current Stock</th><th>Status</th></tr></thead><tbody>${rows.map(p=>{const need=Number(p.totalRequiredQtyAcrossImportedBOMs||0), have=Number(stock[p.partNo]||0); const status=stock[p.partNo]===undefined?"Pending":(have>=need?"OK":"Low"); return `<tr><td><b>${esc(p.partNo)}</b></td><td>${esc(p.description)}</td><td>${esc(p.groupNames.join(", "))}</td><td>${fmt(need)}</td><td><input class="stockinput" data-pn="${esc(p.partNo)}" value="${esc(stock[p.partNo]||"")}" placeholder="Enter qty" /></td><td><span class="pill ${status==="OK"?"green":status==="Low"?"red":"yellow"}">${status}</span></td></tr>`}).join("")}</tbody></table></div>`; tabContent.querySelectorAll(".stockinput").forEach(i=>i.addEventListener("input",()=>saveStock(i.dataset.pn,i.value))); }
+
+const locKey="tcg-inventory-locations-v4"; let locs=JSON.parse(localStorage.getItem(locKey)||"{}");
+function saveLoc(pn,val){ locs[pn]=val; localStorage.setItem(locKey, JSON.stringify(locs)); }
+function renderLocations(){ const rows=data.parts.filter(matchesPart); viewTitle.textContent="LOCATIONS"; viewNote.textContent="Bin and area fields were not supplied in the uploaded BOMs, so this package gives each imported part an editable local location field."; tabContent.innerHTML=`<div class="tablewrap"><table class="table"><thead><tr><th>Part No.</th><th>Description</th><th>Category</th><th>Bin / Area</th><th>Sources</th></tr></thead><tbody>${rows.map(p=>`<tr><td><b>${esc(p.partNo)}</b></td><td>${esc(p.description)}</td><td>${esc(p.groupNames.join(", "))}</td><td><input class="locinput" data-pn="${esc(p.partNo)}" value="${esc(locs[p.partNo]||"")}" placeholder="Add bin/area" /></td><td>${esc(p.sources.join(", "))}</td></tr>`).join("")}</tbody></table></div>`; tabContent.querySelectorAll(".locinput").forEach(i=>i.addEventListener("input",()=>saveLoc(i.dataset.pn,i.value))); }
+function renderKitting(){ const docs=data.sourceDocs.filter(d=>source.value==="All sources"||d.file===source.value); viewTitle.textContent="KITTING"; viewNote.textContent="Build-kit view generated from the top-level imported BOM documents."; tabContent.innerHTML=`<div class="docgrid">${docs.map(d=>`<div class="doc"><b>${esc(d.topPart)}</b><p>${esc(d.topDescription)}</p><p><span class="pill">${d.lineCount} kit lines</span> <span class="pill">${esc(d.file)}</span></p><div class="categorybar">${d.categories.slice(0,7).map(c=>`<span class="pill">${esc(c.name)}: ${c.count}</span>`).join("")}</div></div>`).join("")}</div>`; }
+function renderCycle(){ viewTitle.textContent="CYCLE COUNT"; viewNote.textContent="Cycle-count planning generated from the imported category groups."; const cats=data.summary.categoryCounts; tabContent.innerHTML=`<div class="categorybar">${cats.map(c=>`<span class="pill">${esc(c.name)} · ${c.count} lines</span>`).join("")}</div><br><div class="tablewrap"><table class="table"><thead><tr><th>Category</th><th>BOM Lines</th><th>Suggested Audit Focus</th></tr></thead><tbody>${cats.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${c.count}</td><td>${c.name.includes("Fastener")?"High movement / easy to miscount":c.name.includes("3D")?"Printed parts and material usage":c.name.includes("Off")?"Purchased parts and supplier bins":"Standard category audit"}</td></tr>`).join("")}</tbody></table></div>`; }
+function render(){ if(tab==="parts") renderParts(); if(tab==="boms") renderBoms(); if(tab==="stock") renderStock(); if(tab==="locations") renderLocations(); if(tab==="kitting") renderKitting(); if(tab==="cycle") renderCycle(); }
+document.querySelectorAll(".tile").forEach(t=>t.addEventListener("click",()=>{document.querySelectorAll(".tile").forEach(x=>x.classList.remove("active")); t.classList.add("active"); tab=t.dataset.tab; render(); document.getElementById("contentPanel").scrollIntoView({behavior:"smooth",block:"start"});}));
+q.addEventListener("input",render); cat.addEventListener("change",render); source.addEventListener("change",render); render();
+</script>
+</body>
+</html>
